@@ -919,6 +919,10 @@ html[data-fx="leve"] .panel::after,html[data-fx="off"] .panel::after{display:non
 
 /* números do detalhe dos gráficos sem quebrar */
 .det-k b{white-space:nowrap!important;overflow-wrap:normal!important;font-size:clamp(12.5px,3.5vw,17px)!important}
+
+.jv-txt{min-width:0;display:grid;gap:4px}
+.jv-voce{font-size:12.5px;color:var(--muted);line-height:1.4}
+.jv-voce[hidden]{display:none}
 </style>
 
 </head>
@@ -1812,7 +1816,7 @@ function topCats(m){
   return `<div class="tc">${cats.map(([c,v])=>`<button class="tc-r ${selCat===c?"on":""}" style="--c:${corCat(c)}" data-c="${esc(c)}" onclick="tocarCatNome(this.dataset.c)"><i></i><span>${esc(c)}</span><b>${fmtK(v,"sai")}</b><em>${pct(v/tot*100)}</em></button>`).join("")}</div>`;
 }
 function tocarCatNome(c){ selCat = selCat===c ? null : c; editLim=null; render(); if(selCat) setTimeout(()=>{ const r=document.getElementById("cat-det"); if(r) r.scrollIntoView({behavior:semMov()?"auto":"smooth",block:"center"}); },60); }
-let vozEstado = "parado", ultimaFala = "";
+let vozEstado = "parado", ultimaFala = "", ultimaVoce = "";
 const ROT_VOZ = { parado:"Toque para falar", ouvindo:"Ouvindo…", pensando:"Processando…", falando:"Falando" };
 function nucleoJarvis(m){
   const cats=Object.entries(somaCats(m)).sort((a,b)=>b[1]-a[1]), tot=cats.reduce((a,[,v])=>a+v,0);
@@ -1847,7 +1851,7 @@ function vInicio(){
     <h1>${saudacao()}, ${esc(tratar())}.</h1>
     <div class="hx-sub">Sistema de controle · ${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}).replace(/ de /g," ")}</div>
     ${nucleoJarvis(m)}
-    <div class="jv-fala"><div class="jv-onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="jv-fala" aria-live="polite">${esc(ultimaFala || `${saudacao()}, ${tratar()}. Toque no núcleo para falar comigo.`)}</p></div>
+    <div class="jv-fala"><div class="jv-onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="jv-txt"><small class="jv-voce" id="jv-voce" ${ultimaVoce?"":"hidden"}>Você: ${esc(ultimaVoce)}</small><p id="jv-fala" aria-live="polite">${esc(ultimaFala || `${saudacao()}, ${tratar()}. Toque no núcleo para falar comigo.`)}</p></div></div>
     <div class="hx-sep"></div>
     <div class="hx-cards">
       <div class="hx-c ent"><span>Entradas</span><b>${ocultarEnt?"•••••":"<em>R$</em> "+Math.round(ent).toLocaleString("pt-BR")}</b><small>Este mês</small></div>
@@ -2683,6 +2687,7 @@ function setVoz(e){
   if(r){ r.dataset.estado = e; const l = r.querySelector(".jv-lbl"); if(l) l.textContent = ROT_VOZ[e]; }
 }
 function vozTexto(t){ ultimaFala = t; const el = document.getElementById("jv-fala"); if(el) el.textContent = t; }
+function vozVoce(t){ ultimaVoce = t || ""; const el = document.getElementById("jv-voce"); if(el){ el.textContent = t ? "Você: " + t : ""; el.hidden = !t; } }
 let vozAudio = null;
 function desbloquearAudio(){
   try{
@@ -2696,8 +2701,9 @@ function falarLocal(t){
   try{
     const u = new SpeechSynthesisUtterance(t); u.lang = "pt-BR";
     const vs = speechSynthesis.getVoices();
-    const v = vs.find(x=>/pt[-_]BR/i.test(x.lang) && /felipe|reed|eddy|rocko|grandpa|masc|male/i.test(x.name)) || vs.find(x=>/pt[-_]BR/i.test(x.lang)) || vs.find(x=>/^pt/i.test(x.lang));
-    if(v) u.voice = v;
+    const v = vs.find(x=>/^pt/i.test(x.lang) && /felipe|reed|eddy|rocko|grandpa|masc|male|ricardo|daniel/i.test(x.name));
+    if(!v){ setVoz("parado"); return; }
+    u.voice = v;
     u.rate = 1; u.pitch = .8;
     u.onend = ()=>setVoz("parado"); u.onerror = ()=>setVoz("parado");
     setVoz("falando"); speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -2734,6 +2740,8 @@ async function vozEnviar(){
   try{
     const r = await fetch(`${SIRI_URL}?siri=${encodeURIComponent(C("siri"))}`, { method:"POST", headers:{ "Content-Type": tipo.split(";")[0] }, body: blob });
     const t = (await r.text()).trim();
+    let ouvi = ""; try{ ouvi = decodeURIComponent(r.headers.get("X-Transcricao") || ""); }catch(e){}
+    vozVoce(ouvi);
     vozFalar(t || "Perdão, senhor, não consegui responder agora.");
     puxarFila();
   }catch(e){ setVoz("parado"); vozTexto("Sem conexão no momento, senhor. Tente de novo em instantes."); }
@@ -2756,7 +2764,7 @@ window.vozJarvis = async function(){
   vozRec.ondataavailable = e=>{ if(e.data && e.data.size) vozPartes.push(e.data); };
   vozRec.onstop = vozEnviar;
   vozRec.start(250);
-  setVoz("ouvindo"); vozTexto("Pode falar, senhor. Eu espero você terminar."); vibrar(10);
+  setVoz("ouvindo"); vozVoce(""); vozTexto("Pode falar, senhor. Eu espero você terminar."); vibrar(10);
   // percebe quando você parou de falar (pausas curtas não cortam)
   try{
     vozCtx = new (window.AudioContext || window.webkitAudioContext)();
