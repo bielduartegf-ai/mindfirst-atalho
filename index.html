@@ -720,6 +720,70 @@ html[data-fx="off"] .ledb,html[data-fx="off"] .scan,html[data-fx="off"] body::be
   .hero{padding:38px 40px 34px}
   .toast{bottom:30px}
 }
+
+/* ===== Tema "Apple meets Jarvis": limpo, organizado, brilho só no que importa ===== */
+:root{--bg:#0a0c0f;--panel:#111419;--panel-solid:#111419;--sheet:#13161b;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--grid:transparent;--text:#f2f5f8;--text2:#c3cad3;--muted:#8a94a2;--dim:#5b6470;--f-display:-apple-system,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;--gap:16px;--pad:20px}
+body{background:var(--bg)!important;font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif}
+body::before,body::after,.fxl,.scan,.ledb,.quote,.hudc::before,.hudc::after{display:none!important}
+.panel,.glow,.hero.glow{background:var(--panel)!important;box-shadow:none!important;border:1px solid var(--line);border-radius:20px}
+.ph h2,.kick,.live,.status,.n3l,.legend,.dc-lbl,.mx,.ax,.sf-t,.det-t,.k .l{font-family:var(--f-body)!important;letter-spacing:.08em!important}
+.kick,.hero h1,.n3 b,.k .v,.stat .v,.dc-main,.dc-main.pos{text-shadow:none!important}
+.brand-t{animation:none!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;filter:none!important;letter-spacing:.16em;font-weight:600}
+.logo-wrap::after{display:none}
+.live i,.pv-v>i{animation:none!important}
+/* botões */
+.act{height:46px;border-radius:13px;font:600 14px var(--f-body);letter-spacing:.06em;box-shadow:none!important}
+.act::after{display:none}
+.act.sai{background:var(--brand)!important}
+.act.ent{background:rgba(43,255,154,.08)!important}
+.fab{width:50px;height:50px;background:var(--brand)!important;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)!important}
+.fab::before{display:none}
+.fab svg{width:22px;height:22px}
+/* cartões mais baixos */
+.n3{padding:11px 13px 10px;border-radius:12px}
+.n3 b{font-size:21px}
+.k .v{font-size:22px}
+.stat .v{font-size:19px}
+/* gráficos mais simples e elegantes */
+.l-sai,.arc-main,.rl-rx1,.rl-rx2,.rl-orbit{filter:none!important}
+.rl-radar,.rl-leds,.rl-orbit,.rc-core{display:none!important}
+.rl-ticks{opacity:.55}
+.rl-rx1,.rl-rx2,.rl-ring2{opacity:.6}
+.pv-fim.s,.pv-fim.e{filter:none}
+.sw[aria-checked="true"]{box-shadow:0 0 10px rgba(63,240,255,.35)!important}
+/* topo do Início */
+.hx{padding:22px 22px 18px!important}
+.hx-top{display:flex;justify-content:space-between;align-items:center}
+.hx-brand{font:600 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--hud)}
+.hx-on{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(43,255,154,.10);color:var(--ent);font:600 10.5px var(--f-body);letter-spacing:.1em;text-transform:uppercase}
+.hx-on i{width:6px;height:6px;border-radius:50%;background:var(--ent);box-shadow:0 0 8px var(--ent)}
+.hx h1{margin:18px 0 6px!important;font:700 clamp(28px,7vw,40px)/1.1 var(--f-display)!important;letter-spacing:-.01em!important}
+.hx-sub{font:500 11.5px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hx-sep{height:1px;background:var(--line2);margin:18px 0}
+.hx-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hx-c,.hx-pat{padding:13px 14px;border-radius:14px;background:#161a20;border:1px solid var(--line)}
+.hx-c span,.hx-pat>span{display:block;font:500 11px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hx-c b{display:block;margin:6px 0 2px;font:700 25px/1.1 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hx-c b em{font-style:normal;font-size:.55em;font-weight:600;opacity:.75}
+.hx-c.ent b{color:var(--ent)} .hx-c.sai b{color:var(--sai)}
+.hx-c small,.hx-pat small{font-size:12.5px;color:var(--muted)}
+.hx-pat{margin-top:10px}
+.hx-pat b{display:block;margin:6px 0 10px;font:700 30px/1.1 var(--f-display);color:var(--ent);font-variant-numeric:tabular-nums}
+.hx-pat.neg b{color:var(--sai)}
+.hx-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:8px}
+.hx-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1fd38a,var(--ent));box-shadow:0 0 10px rgba(43,255,154,.5)}
+.hx .pv-mini{margin:12px 0 0}
+.hx-foot{display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font:500 11px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hx-sync{color:var(--hud);text-transform:none;letter-spacing:0;font-size:13px}
+/* maiores categorias ao lado do anel */
+.tc{display:grid;gap:4px}
+.tc-r{display:grid;grid-template-columns:10px minmax(0,1fr) auto 48px;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:11px;background:none;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.tc-r:hover,.tc-r.on{background:rgba(255,255,255,.04);border-color:var(--line2)}
+.tc-r i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.tc-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-r b{font-weight:600;font-variant-numeric:tabular-nums}
+.tc-r em{font-style:normal;text-align:right;color:var(--muted);font-size:12.5px}
+@media(min-width:900px){.hx{padding:28px 30px 22px!important}}
 </style>
 
 </head>
@@ -1596,6 +1660,12 @@ function detalheCatInicio(c){
     <button class="link cd-mais" data-c="${esc(c)}" onclick="verCatFin(this.dataset.c)">${its.length>6?`Ver os ${its.length} em Finanças ›`:"Ver em Finanças ›"}</button>
   </div>`;
 }
+function topCats(m){
+  const cats=Object.entries(somaCats(m)).sort((a,b)=>b[1]-a[1]).slice(0,5), tot=cats.reduce((a,[,v])=>a+v,0);
+  if(!cats.length) return '<div class="empty">Nenhum gasto neste mês ainda.</div>';
+  return `<div class="tc">${cats.map(([c,v])=>`<button class="tc-r ${selCat===c?"on":""}" style="--c:${corCat(c)}" data-c="${esc(c)}" onclick="tocarCatNome(this.dataset.c)"><i></i><span>${esc(c)}</span><b>${fmtK(v,"sai")}</b><em>${pct(v/tot*100)}</em></button>`).join("")}</div>`;
+}
+function tocarCatNome(c){ selCat = selCat===c ? null : c; editLim=null; render(); if(selCat) setTimeout(()=>{ const r=document.getElementById("cat-det"); if(r) r.scrollIntoView({behavior:semMov()?"auto":"smooth",block:"center"}); },60); }
 function verCatFin(c){ filtroCat=c; filtroDia=null; rankTipo="saidas"; S.mesSel=null; periodo="mes"; gravar("mf_periodo","mes"); go("financas",true); setTimeout(()=>irPara("lanc"),350); }
 function vInicio(){
   const m=mesHoje(), {ent,sai}=totais(m), hoje=hojeISO();
@@ -1605,12 +1675,20 @@ function vInicio(){
   const r=ent?sai/ent:0, corDentro = sai>ent&&ent ? "var(--sai)" : r>=.8 ? "var(--warn)" : "var(--hud)";
   const temCat = selCat && S.gastos.some(g=>g.mes===m&&g.cat===selCat);
   return `
-  <section class="panel hero s7 glow hudc">${LED}
-    <div class="ph" style="margin:0"><div class="kick">Briefing · ${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div><span class="live"><i></i>${dbReady?"Sincronizado":"Ao vivo"}</span></div>
+  <section class="panel hero hx s7">
+    <div class="hx-top"><span class="hx-brand">Visão geral</span><span class="hx-on"><i></i>System online</span></div>
     <h1>${saudacao()}, ${esc(tratar())}.</h1>
-    <p class="brief">${briefing()}</p>
+    <div class="hx-sub">Sistema de controle · ${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}).replace(/ de /g," ")}</div>
+    <div class="hx-sep"></div>
+    <div class="hx-cards">
+      <div class="hx-c ent"><span>Entradas</span><b>${ocultarEnt?"•••••":"<em>R$</em> "+Math.round(ent).toLocaleString("pt-BR")}</b><small>Este mês</small></div>
+      <div class="hx-c sai"><span>Saídas</span><b>${ocultarSai?"•••••":"<em>R$</em> "+Math.round(sai).toLocaleString("pt-BR")}</b><small>Este mês</small></div>
+    </div>
+    <div class="hx-pat ${ent-sai<0?"neg":""}"><span>${ent-sai>=0?"Patrimônio gerado no mês":"Saiu mais do que entrou"}</span><b>${fmtSaldo(Math.abs(ent-sai))}</b>
+      <div class="hx-bar"><i style="width:${ent?Math.max(0,Math.min(100,(ent-sai)/ent*100)).toFixed(1):0}%"></i></div>
+      <small>${ent?(ent-sai>=0?`${pct((ent-sai)/ent*100)} das entradas permaneceram com você`:"As saídas passaram das entradas neste mês"):"Registre uma entrada para acompanhar"}</small></div>
     ${previsaoCurta()}
-    <div class="quote">${FRASES[fraseIdx]}</div>
+    <div class="hx-foot"><span>System analysis</span><span class="hx-sync">${dbReady?"Tudo sincronizado":"Salvo neste aparelho"}</span></div>
   </section>
   <section class="panel s5 hoje-p">
     <div class="ph"><h2>Hoje</h2><button class="link" onclick="go('agenda')">Agenda ›</button></div>
@@ -1618,9 +1696,9 @@ function vInicio(){
   </section>
   ${bannerImport()}${bannerHTML()}
   <section class="panel glow" id="dinheiro">${LED}
-    <div class="ph"><h2>Seu dinheiro em ${mesLongo(m)}</h2><button class="link" onclick="go('financas')">Finanças ›</button></div>
+    <div class="ph"><h2>Para onde foi · ${mesLongo(m).split(" ")[0]}</h2><button class="link" onclick="go('financas')">Finanças ›</button></div>
     <div class="rc-c"><div class="reactor-card">${reator(m)}
-      <div class="rc-side">${tresNumeros(ent,sai)}
+      <div class="rc-side">${topCats(m)}
         <div class="rc-leg">
           <span><i class="lg-cats"></i><em><b>Anel de fora:</b> cada cor é uma categoria. Toque numa cor para ver os gastos.</em></span>
           <span><i style="background:${corDentro};box-shadow:0 0 8px ${corDentro}"></i><em><b>Anel de dentro:</b> ${ent?`${pct(r*100)} do que entrou já saiu`:"aparece quando houver entradas no mês"}.</em></span>
