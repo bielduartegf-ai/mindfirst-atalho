@@ -889,6 +889,36 @@ html[data-fx="leve"] .fundo-vivo b,html[data-fx="leve"] .fv-varre,html[data-fx="
 html[data-fx="leve"] .fundo-vivo i,html[data-fx="off"] .fundo-vivo i{animation:none}
 @media(prefers-reduced-motion:reduce){.fundo-vivo b,.fv-varre{display:none}.fundo-vivo i{animation:none}}
 body.pin-on .fundo-vivo{display:none}
+
+/* círculo de Finanças: Jarvis */
+.donut.dj{width:min(250px,72vw)}
+.dj-l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+.dj-base{position:relative;z-index:3}
+.dj-base .seg-arc{filter:drop-shadow(0 0 4px rgba(63,240,255,.25))}
+.dj-tk{z-index:1;animation:spin 90s linear infinite}
+.dj-a1{z-index:4;animation:spin 16s linear infinite reverse;filter:drop-shadow(0 0 4px #3ff0ff)}
+.dj-a2{z-index:4;animation:spin 26s linear infinite}
+.dj-a3{z-index:4;animation:spin 4s linear infinite;filter:drop-shadow(0 0 4px #ffc53d)}
+.dj-core{position:absolute;z-index:0;left:50%;top:50%;width:56%;height:56%;margin:-28% 0 0 -28%;border-radius:50%;background:radial-gradient(circle,rgba(63,240,255,.22),rgba(63,240,255,.05) 55%,transparent 70%);will-change:transform,opacity;animation:respira 3.4s ease-in-out infinite}
+.dj-leds{position:absolute;inset:0;z-index:5;pointer-events:none}
+.dj-leds i{position:absolute;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#3ff0ff;box-shadow:0 0 6px #3ff0ff;opacity:.15;will-change:opacity;animation:ledpisca 3s linear infinite}
+.donut.dj .dc{z-index:6}
+.donut.dj .dc-main{text-shadow:0 0 14px rgba(63,240,255,.45)!important}
+html[data-fx="leve"] .dj-l,html[data-fx="leve"] .dj-core,html[data-fx="leve"] .dj-leds i{animation:none}
+@media(prefers-reduced-motion:reduce){.dj-l,.dj-core,.dj-leds i{animation:none}}
+/* blocos com profundidade: luz suave nos cantos, filete de luz no topo e um brilho que passa de vez em quando */
+.panel{background:radial-gradient(120% 80% at 0% 0%,rgba(63,240,255,.07),transparent 55%),radial-gradient(100% 70% at 100% 100%,rgba(164,107,255,.06),transparent 60%),linear-gradient(180deg,#13171d,#0f1216)!important;overflow:hidden}
+.panel::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(63,240,255,.55),transparent);pointer-events:none;z-index:0}
+.panel::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(63,240,255,.05),transparent);transform:translateX(-120%);will-change:transform;animation:painelbrilho 11s ease-in-out infinite;pointer-events:none;z-index:0}
+.panel:nth-of-type(2n)::after{animation-delay:3.5s}
+.panel:nth-of-type(3n)::after{animation-delay:7s}
+@keyframes painelbrilho{0%,70%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
+.hero.hudc::before{background:none}
+html[data-fx="leve"] .panel::after,html[data-fx="off"] .panel::after{display:none}
+@media(prefers-reduced-motion:reduce){.panel::after{display:none}}
+
+/* números do detalhe dos gráficos sem quebrar */
+.det-k b{white-space:nowrap!important;overflow-wrap:normal!important;font-size:clamp(12.5px,3.5vw,17px)!important}
 </style>
 
 </head>
@@ -1396,10 +1426,20 @@ function donutCats(m){
   const k=rankTipo==="saidas"?"sai":"ent";
   const parts=ord.map(([l,v])=>({v,cor:corCat(l),label:l,txt:fmtK(v,k)}));
   const main=fmtK(total,k).replace(",00",""), sub=rankTipo==="saidas"?"de saídas":"de entradas";
-  return `<div class="dn donut" data-lbl="Total" data-main="${esc(main)}" data-sub="${sub}"><svg viewBox="0 0 240 240" aria-label="Divisão por categoria">
-    <circle cx="120" cy="120" r="100" style="fill:none;stroke:rgba(63,240,255,.05);stroke-width:32"/>
+  let tk="", leds="";
+  for(let i=0;i<96;i++){ const a=i/96*Math.PI*2, l=i%8===0?123:126; tk+=`<line x1="${(120+Math.sin(a)*l).toFixed(1)}" y1="${(120-Math.cos(a)*l).toFixed(1)}" x2="${(120+Math.sin(a)*130).toFixed(1)}" y2="${(120-Math.cos(a)*130).toFixed(1)}" style="stroke:#3ff0ff;stroke-opacity:${i%8===0?.8:.25};stroke-width:${i%8===0?1.3:.8}"/>`; }
+  for(let i=0;i<20;i++){ const a=i/20*Math.PI*2; leds+=`<i style="left:${(50+Math.sin(a)*32.5).toFixed(2)}%;top:${(50-Math.cos(a)*32.5).toFixed(2)}%;animation-delay:${(i*0.15).toFixed(2)}s"></i>`; }
+  const VB='viewBox="-12 -12 264 264" aria-hidden="true"';
+  return `<div class="dn donut dj" data-lbl="Total" data-main="${esc(main)}" data-sub="${sub}">
+    <i class="dj-core"></i>
+    <svg class="dj-l dj-tk" ${VB}>${tk}</svg>
+    <svg class="dj-l dj-a1" ${VB}><circle cx="120" cy="120" r="72" style="fill:none;stroke:#3ff0ff;stroke-width:1.4;stroke-dasharray:36 9 5 9;stroke-linecap:round"/></svg>
+    <svg class="dj-l dj-a2" ${VB}><circle cx="120" cy="120" r="64" style="fill:none;stroke:#a46bff;stroke-opacity:.7;stroke-width:3;stroke-dasharray:2 6"/></svg>
+    <svg class="dj-l dj-a3" ${VB}><circle cx="120" cy="120" r="120" style="fill:none;stroke:#ffc53d;stroke-width:2.2;stroke-dasharray:16 738;stroke-linecap:round"/></svg>
+    <svg class="dj-base" viewBox="-12 -12 264 264" aria-label="Divisão por categoria">
+    <circle cx="120" cy="120" r="100" style="fill:none;stroke:rgba(63,240,255,.06);stroke-width:32"/>
     ${segmentos(parts,120,120,84,116,"filtro")}
-  </svg><div class="dc"><div class="dc-lbl">Total</div><div class="dc-main">${main}</div><div class="dc-sub">${sub}</div></div></div>`;
+  </svg><span class="dj-leds" aria-hidden="true">${leds}</span><div class="dc"><div class="dc-lbl">Total</div><div class="dc-main">${main}</div><div class="dc-sub">${sub}</div></div></div>`;
 }
 function itemAgenda(e,comData){
   const h=hojeISO(); let cd="";
