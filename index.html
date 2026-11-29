@@ -814,6 +814,38 @@ body::before,body::after,.fxl,.scan,.ledb,.quote,.hudc::before,.hudc::after{disp
 .hx-c.ent{box-shadow:inset 3px 0 0 -1px var(--ent)} .hx-c.sai{box-shadow:inset 3px 0 0 -1px var(--sai)}
 .hx-pat{box-shadow:inset 3px 0 0 -1px var(--hud)} .hx-pat.neg{box-shadow:inset 3px 0 0 -1px var(--sai)}
 .fz-rt{box-shadow:inset 3px 0 0 -1px var(--vio)}
+
+/* núcleo do Jarvis (botão de voz) */
+.jv{position:relative;width:min(290px,76vw);max-width:100%;aspect-ratio:1;margin:18px auto 8px;border-radius:50%;overflow:hidden;contain:paint;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.jv:focus-visible{outline:2px solid var(--hud);outline-offset:4px}
+.jv-l{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+.jv-r1{animation:spin 60s linear infinite;filter:drop-shadow(0 0 2px rgba(63,240,255,.6))}
+.jv-r2{animation:spin 18s linear infinite reverse;filter:drop-shadow(0 0 4px #3ff0ff)}
+.jv-r3{animation:spin 9s linear infinite}
+.jv-r4{animation:spin 30s linear infinite reverse}
+.jv-r5{animation:spin 3.2s linear infinite;filter:drop-shadow(0 0 4px #ffc53d)}
+.jv-cats{opacity:.9;filter:drop-shadow(0 0 3px rgba(63,240,255,.35))}
+.jv-core{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle,#d4feff 0,#3ff0ff 22%,rgba(63,240,255,.55) 45%,rgba(20,120,160,.22) 68%,transparent 72%);
+  box-shadow:0 0 50px rgba(63,240,255,.55),0 0 100px rgba(63,240,255,.22);will-change:transform;animation:jvpulsa 3s ease-in-out infinite;transition:background .3s}
+@keyframes jvpulsa{50%{transform:scale(.96)}}
+.jv-core b{font:800 clamp(14px,4.2vw,18px) var(--f-display);letter-spacing:.24em;color:#022534;text-shadow:0 0 6px #fff}
+.jv-core small{display:block;margin-top:3px;font:700 8.5px var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:#05435a}
+.jv[data-estado="ouvindo"] .jv-core{background:radial-gradient(circle,#ffe0e6 0,#ff3d63 22%,rgba(255,61,99,.55) 45%,rgba(160,20,50,.22) 68%,transparent 72%);box-shadow:0 0 50px rgba(255,61,99,.6),0 0 100px rgba(255,61,99,.25);animation-duration:1s}
+.jv[data-estado="ouvindo"] .jv-core b,.jv[data-estado="ouvindo"] .jv-core small{color:#3a0010}
+.jv[data-estado="ouvindo"] .jv-r2{animation-duration:4s}
+.jv[data-estado="pensando"] .jv-r2,.jv[data-estado="pensando"] .jv-r3{animation-duration:1.4s}
+.jv[data-estado="pensando"] .jv-r5{animation-duration:.9s}
+.jv[data-estado="falando"] .jv-core{animation-duration:.8s}
+.jv-fala{display:flex;gap:12px;align-items:center;margin:4px 0 2px;padding:11px 14px;border-radius:14px;border:1px solid rgba(63,240,255,.22);background:linear-gradient(90deg,rgba(63,240,255,.08),rgba(63,240,255,.02))}
+.jv-fala p{margin:0;min-width:0;font-size:14px;line-height:1.5;color:var(--text)}
+.jv-onda{display:flex;gap:3px;align-items:center;height:24px;flex:none}
+.jv-onda i{width:3px;height:100%;border-radius:2px;background:var(--hud);box-shadow:0 0 6px var(--hud);transform:scaleY(.25);will-change:transform}
+.hx:has(.jv[data-estado="ouvindo"]) .jv-onda i,.hx:has(.jv[data-estado="falando"]) .jv-onda i{animation:jvonda 1s ease-in-out infinite}
+.jv-onda i:nth-child(2){animation-delay:.12s!important}.jv-onda i:nth-child(3){animation-delay:.24s!important}.jv-onda i:nth-child(4){animation-delay:.36s!important}.jv-onda i:nth-child(5){animation-delay:.48s!important}.jv-onda i:nth-child(6){animation-delay:.3s!important}.jv-onda i:nth-child(7){animation-delay:.18s!important}
+@keyframes jvonda{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+html[data-fx="leve"] .jv-l,html[data-fx="off"] .jv-l{animation:none!important}
+@media(prefers-reduced-motion:reduce){.jv-l,.jv-core{animation:none!important}}
 </style>
 
 </head>
@@ -1696,6 +1728,27 @@ function topCats(m){
   return `<div class="tc">${cats.map(([c,v])=>`<button class="tc-r ${selCat===c?"on":""}" style="--c:${corCat(c)}" data-c="${esc(c)}" onclick="tocarCatNome(this.dataset.c)"><i></i><span>${esc(c)}</span><b>${fmtK(v,"sai")}</b><em>${pct(v/tot*100)}</em></button>`).join("")}</div>`;
 }
 function tocarCatNome(c){ selCat = selCat===c ? null : c; editLim=null; render(); if(selCat) setTimeout(()=>{ const r=document.getElementById("cat-det"); if(r) r.scrollIntoView({behavior:semMov()?"auto":"smooth",block:"center"}); },60); }
+let vozEstado = "parado", ultimaFala = "";
+const ROT_VOZ = { parado:"Toque para falar", ouvindo:"Ouvindo…", pensando:"Processando…", falando:"Falando" };
+function nucleoJarvis(m){
+  const cats=Object.entries(somaCats(m)).sort((a,b)=>b[1]-a[1]), tot=cats.reduce((a,[,v])=>a+v,0);
+  let segs="", ang0=0;
+  cats.forEach(([c,v])=>{ const ang=v/tot*Math.PI*2, pad=cats.length>1?.022:0; segs+=`<path d="${arco(100,100,77,84,ang0+pad,ang0+ang-pad)}" style="fill:${corCat(c)}"/>`; ang0+=ang; });
+  if(!cats.length) segs=`<circle cx="100" cy="100" r="80.5" style="fill:none;stroke:rgba(63,240,255,.12);stroke-width:7"/>`;
+  let tk="";
+  for(let i=0;i<120;i++){ const a=i/120*Math.PI*2, l=i%10===0?86:i%5===0?89:92; tk+=`<line x1="${(100+Math.sin(a)*l).toFixed(1)}" y1="${(100-Math.cos(a)*l).toFixed(1)}" x2="${(100+Math.sin(a)*96).toFixed(1)}" y2="${(100-Math.cos(a)*96).toFixed(1)}" style="stroke:#3ff0ff;stroke-opacity:${i%10===0?.85:.28};stroke-width:${i%10===0?1.3:.8}"/>`; }
+  const VB='viewBox="0 0 200 200" aria-hidden="true"';
+  return `<div class="jv" id="jv-nucleo" data-estado="${vozEstado}" role="button" tabindex="0" aria-label="Falar com o Jarvis" onclick="tocarNucleo()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tocarNucleo()}">
+    <svg class="jv-l jv-r1" ${VB}>${tk}</svg>
+    <svg class="jv-l jv-r4" ${VB}><circle cx="100" cy="100" r="99" style="fill:none;stroke:#3ff0ff;stroke-opacity:.35;stroke-width:.8;stroke-dasharray:1 3"/></svg>
+    <svg class="jv-l jv-cats" ${VB}>${segs}</svg>
+    <svg class="jv-l jv-r2" ${VB}><circle cx="100" cy="100" r="70" style="fill:none;stroke:#3ff0ff;stroke-width:1.6;stroke-dasharray:40 10 6 10;stroke-linecap:round"/></svg>
+    <svg class="jv-l jv-r3" ${VB}><circle cx="100" cy="100" r="62" style="fill:none;stroke:#3ff0ff;stroke-opacity:.5;stroke-width:5;stroke-dasharray:3 7"/></svg>
+    <svg class="jv-l jv-r5" ${VB}><circle cx="100" cy="100" r="74" style="fill:none;stroke:#ffc53d;stroke-width:2.4;stroke-dasharray:14 451;stroke-linecap:round"/></svg>
+    <div class="jv-core"><div><b>JARVIS</b><small class="jv-lbl">${ROT_VOZ[vozEstado]}</small></div></div>
+  </div>`;
+}
+function tocarNucleo(){ if(window.vozJarvis) window.vozJarvis(); else toast("Para falar com o Jarvis, use o MindFirst instalado no celular.",null,null,"info"); }
 function verCatFin(c){ filtroCat=c; filtroDia=null; rankTipo="saidas"; S.mesSel=null; periodo="mes"; gravar("mf_periodo","mes"); go("financas",true); setTimeout(()=>irPara("lanc"),350); }
 function vInicio(){
   const m=mesHoje(), {ent,sai}=totais(m), hoje=hojeISO();
@@ -1706,9 +1759,11 @@ function vInicio(){
   const temCat = selCat && S.gastos.some(g=>g.mes===m&&g.cat===selCat);
   return `
   <section class="panel hero hx s7 hudc">${LED}
-    <div class="hx-top"><span class="hx-brand">Visão geral</span><span class="hx-on"><i></i>System online</span></div>
+    <div class="hx-top"><span class="hx-brand">MindFirst · Inteligência pessoal</span><span class="hx-on"><i></i>System online</span></div>
     <h1>${saudacao()}, ${esc(tratar())}.</h1>
     <div class="hx-sub">Sistema de controle · ${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}).replace(/ de /g," ")}</div>
+    ${nucleoJarvis(m)}
+    <div class="jv-fala"><div class="jv-onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="jv-fala" aria-live="polite">${esc(ultimaFala || `${saudacao()}, ${tratar()}. Toque no núcleo para falar comigo.`)}</p></div>
     <div class="hx-sep"></div>
     <div class="hx-cards">
       <div class="hx-c ent"><span>Entradas</span><b>${ocultarEnt?"•••••":"<em>R$</em> "+Math.round(ent).toLocaleString("pt-BR")}</b><small>Este mês</small></div>
@@ -1727,14 +1782,7 @@ function vInicio(){
   ${bannerImport()}${bannerHTML()}
   <section class="panel glow" id="dinheiro">${LED}
     <div class="ph"><h2>Para onde foi · ${mesLongo(m).split(" ")[0]}</h2><button class="link" onclick="go('financas')">Finanças ›</button></div>
-    <div class="rc-c"><div class="reactor-card">${reator(m)}
-      <div class="rc-side">${topCats(m)}
-        <div class="rc-leg">
-          <span><i class="lg-cats"></i><em><b>Anel de fora:</b> cada cor é uma categoria. Toque numa cor para ver os gastos.</em></span>
-          <span><i style="background:${corDentro};box-shadow:0 0 8px ${corDentro}"></i><em><b>Anel de dentro:</b> ${ent?`${pct(r*100)} do que entrou já saiu`:"aparece quando houver entradas no mês"}.</em></span>
-        </div>
-      </div>
-    </div></div>
+    ${topCats(m)}
     ${temCat?detalheCatInicio(selCat):""}
     ${acoes()}
   </section>
@@ -2523,6 +2571,82 @@ function painelSiri(){
   </section>`;
 }
 setInterval(()=>{ if(document.visibilityState === "visible" && usuario) puxarFila(); }, 60000);
+
+/* ---------- falar com o Jarvis tocando no núcleo ---------- */
+let vozRec = null, vozStream = null, vozPartes = [], vozCtx = null, vozTimer = null;
+function setVoz(e){
+  vozEstado = e;
+  const r = document.getElementById("jv-nucleo");
+  if(r){ r.dataset.estado = e; const l = r.querySelector(".jv-lbl"); if(l) l.textContent = ROT_VOZ[e]; }
+}
+function vozTexto(t){ ultimaFala = t; const el = document.getElementById("jv-fala"); if(el) el.textContent = t; }
+function vozFalar(t){
+  vozTexto(t);
+  if(!("speechSynthesis" in window)){ setVoz("parado"); return; }
+  try{
+    const u = new SpeechSynthesisUtterance(t); u.lang = "pt-BR";
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(x=>/pt[-_]BR/i.test(x.lang) && /felipe|daniel|reed|eddy|rocko|masc|male/i.test(x.name)) || vs.find(x=>/pt[-_]BR/i.test(x.lang)) || vs.find(x=>/^pt/i.test(x.lang));
+    if(v) u.voice = v;
+    u.rate = 1.02; u.pitch = .9;
+    u.onend = ()=>setVoz("parado"); u.onerror = ()=>setVoz("parado");
+    setVoz("falando"); speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){ setVoz("parado"); }
+}
+function vozParar(){
+  clearTimeout(vozTimer);
+  try{ if(vozRec && vozRec.state !== "inactive") vozRec.stop(); }catch(e){}
+  try{ vozStream && vozStream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  try{ vozCtx && vozCtx.close(); }catch(e){}
+  vozCtx = null;
+  if(vozEstado === "ouvindo") setVoz("pensando");
+}
+async function vozEnviar(){
+  const tipo = (vozRec && vozRec.mimeType) || "audio/mp4";
+  const blob = new Blob(vozPartes, { type: tipo });
+  if(blob.size < 1500){ setVoz("parado"); vozTexto("Não ouvi nada, senhor. Toque no núcleo e fale comigo."); return; }
+  try{
+    const r = await fetch(`${SIRI_URL}?siri=${encodeURIComponent(C("siri"))}`, { method:"POST", headers:{ "Content-Type": tipo.split(";")[0] }, body: blob });
+    const t = (await r.text()).trim();
+    vozFalar(t || "Perdão, senhor, não consegui responder agora.");
+    puxarFila();
+  }catch(e){ setVoz("parado"); vozTexto("Sem conexão no momento, senhor. Tente de novo em instantes."); }
+}
+window.vozJarvis = async function(){
+  if(vozEstado === "ouvindo"){ vozParar(); return; }
+  if(vozEstado === "falando"){ try{ speechSynthesis.cancel(); }catch(e){} setVoz("parado"); return; }
+  if(vozEstado !== "parado") return;
+  if(!usuario){ toast("Entre na sua conta para falar com o Jarvis.", null, null, "info"); return; }
+  // o iPhone só deixa falar em voz alta depois de um toque: libera aqui
+  try{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+  if(!C("siri")){ setCfg("siri", novaChaveSiri()); await enviarNuvem(); }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ vozTexto("Este aparelho não permite gravar áudio aqui, senhor."); return; }
+  try{ vozStream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } }); }
+  catch(e){ vozTexto("Preciso de permissão para usar o microfone, senhor. Libere em Ajustes do iPhone › MindFirst › Microfone."); return; }
+  const tipo = ["audio/mp4","audio/aac","audio/webm;codecs=opus","audio/webm"].find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+  try{ vozRec = new MediaRecorder(vozStream, tipo ? { mimeType: tipo } : undefined); }catch(e){ vozRec = new MediaRecorder(vozStream); }
+  vozPartes = [];
+  vozRec.ondataavailable = e=>{ if(e.data && e.data.size) vozPartes.push(e.data); };
+  vozRec.onstop = vozEnviar;
+  vozRec.start(250);
+  setVoz("ouvindo"); vozTexto("Pode falar, senhor. Eu espero você terminar."); vibrar(10);
+  // percebe quando você parou de falar (pausas curtas não cortam)
+  try{
+    vozCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = vozCtx.createAnalyser(); an.fftSize = 1024;
+    vozCtx.createMediaStreamSource(vozStream).connect(an);
+    const buf = new Uint8Array(an.fftSize), ini = Date.now(); let falou = false, ultimaVoz = Date.now();
+    (function ouvir(){
+      if(vozEstado !== "ouvindo") return;
+      an.getByteTimeDomainData(buf); let soma = 0; for(let i=0;i<buf.length;i++){ const x = (buf[i]-128)/128; soma += x*x; }
+      const nivel = Math.sqrt(soma/buf.length), agora = Date.now();
+      if(nivel > 0.035){ falou = true; ultimaVoz = agora; }
+      if((falou && agora-ultimaVoz > 1800) || agora-ini > 45000 || (!falou && agora-ini > 8000)){ vozParar(); return; }
+      requestAnimationFrame(ouvir);
+    })();
+  }catch(e){ vozTimer = setTimeout(vozParar, 10000); }
+};
+if("speechSynthesis" in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); }catch(e){} }
 
 /* ---------- bloqueio com PIN (vale só neste aparelho) ---------- */
 const pinCfg = () => { try{ return JSON.parse(localStorage.getItem("mf_pin") || "null"); }catch(e){ return null; } };
