@@ -976,6 +976,24 @@ nav.bottom{background:linear-gradient(180deg,rgba(4,12,20,.92),rgba(2,6,11,.98))
 .fz-cards .hx-c b{font-size:clamp(17px,5.2vw,24px)!important;white-space:nowrap}
 .hx-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hx-c{min-width:0;overflow:hidden}
+
+/* gerenciar etiquetas */
+.etq-lista{display:grid;gap:6px}
+.etq-r{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.etq-r.edit,.etq-r.del{grid-template-columns:36px minmax(0,1fr);align-items:start;border-color:color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 6%,transparent)}
+.etq-r.del{border-color:rgba(255,59,92,.45);background:rgba(255,59,92,.05)}
+.etq-a{display:flex;gap:6px}
+.etq-f{display:grid;gap:8px;min-width:0}
+.etq-f input,.etq-f select{width:100%}
+.etq-l{display:grid;gap:6px;font-size:13px;color:var(--text2)}
+.etq-b{display:flex;gap:8px;justify-content:flex-end}
+.mini-btn.pri{border-color:var(--hud);color:var(--hud);background:rgba(63,240,255,.08)}
+.mini-btn.perigo{border-color:var(--sai);color:#fff;background:rgba(255,59,92,.35)}
+.et-ger{justify-self:center;margin:6px 0 2px;padding:6px}
+.etq-i{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line2);background:rgba(63,240,255,.05);color:var(--hud);cursor:pointer;touch-action:manipulation}
+.etq-i svg{width:17px;height:17px}
+.etq-i.del{color:var(--sai);border-color:rgba(255,59,92,.35);background:rgba(255,59,92,.06)}
+.etq-i:active{transform:scale(.94)}
 </style>
 
 </head>
@@ -1029,13 +1047,15 @@ const FRASES = [
 const fraseIdx = new Date().getDate() % FRASES.length;
 const CATS = ["Moradia","Alimentação","Transporte","Saúde","Lazer","Assinaturas","Educação","Ads / Ofertas","Empréstimo","Empréstimos dados","Cartão de crédito","Equipe","Consórcio","Presentes"];
 const CAT_DESC = {"Consórcio":"Parcelas do consórcio","Presentes":"Presentes para pessoas","Empréstimos dados":"Dinheiro que você emprestou a outras pessoas","Moradia":"Aluguel, condomínio, luz, água, internet","Alimentação":"Mercado, restaurante, delivery","Transporte":"Combustível, app, transporte público","Saúde":"Plano, farmácia, consultas","Lazer":"Saídas, streaming, viagens","Assinaturas":"Serviços mensais","Educação":"Cursos, livros, mentorias","Ads / Ofertas":"Tráfego pago e ofertas","Empréstimo":"Parcelas e dívidas","Cartão de crédito":"Faturas do cartão","Equipe":"Salários e pagamentos da equipe"};
-const catsAll = () => [...new Set([...CATS, ...((S.etiquetas||[]).map(e=>e.nome))])];
-const descCat = c => CAT_DESC[c] || ((S.etiquetas||[]).find(e=>e.nome===c)||{}).descr || "";
+const catsOcultas = () => (S.cfg && S.cfg.catsOcultas) || [];
+const catsAll = () => [...new Set([...CATS.filter(c=>!catsOcultas().includes(c)), ...((S.etiquetas||[]).map(e=>e.nome))])];
+const baseDe = c => ((S.etiquetas||[]).find(e=>e.nome===c)||{}).base;
+const descCat = c => ((S.cfg && S.cfg.descCats) || {})[c] || ((S.etiquetas||[]).find(e=>e.nome===c)||{}).descr || CAT_DESC[c] || "";
 const FONTES = ["CLT","Direct Response"];
 const TIPOS = ["Estudo","Oferta","Compromisso","Trabalho"];
 const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 const COR_FIXA = {"Moradia":"#3ff0ff","Alimentação":"#25d98a","Transporte":"#e0a53a","Saúde":"#ff5577","Lazer":"#8c7bff","Assinaturas":"#3f9bff","Educação":"#4fd0b0","Ads / Ofertas":"#ff3b5c","Empréstimo":"#d9843f","Empréstimos dados":"#c7962b","Cartão de crédito":"#b36bff","Equipe":"#3fbfb0","Consórcio":"#7d95aa","Presentes":"#e0508f","CLT":"#25d98a","Direct Response":"#3ff0ff"};
-const corCat = c => { if(COR_FIXA[c]) return COR_FIXA[c]; let h=0; for(const ch of String(c)) h=(h*31+ch.charCodeAt(0))>>>0; return CORES[h%CORES.length]; };
+const corCat = c => { if(COR_FIXA[c]) return COR_FIXA[c]; const bc=baseDe(c); if(bc && COR_FIXA[bc]) return COR_FIXA[bc]; let h=0; for(const ch of String(c)) h=(h*31+ch.charCodeAt(0))>>>0; return CORES[h%CORES.length]; };
 const CORES = ["#3ff0ff","#ff3b5c","#25d98a","#e0a53a","#8c7bff","#ff5577","#3f9bff","#4fd0b0","#d9843f","#7d95aa","#b36bff","#3fbfb0"];
 const REGRAS = [
   [/irm[ãa]o|emprest/i,"Empréstimos dados"],
@@ -1527,6 +1547,7 @@ const IC_TAG = '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy=
 const IC_ENTRADA = '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>';
 function iconeCat(c,entrada){
   if(ICAT[c]) return ICAT[c];
+  const bc=baseDe(c); if(bc && ICAT[bc]) return ICAT[bc];
   if(entrada) return IC_ENTRADA;
   const r=REGRAS.find(([re])=>re.test(String(c||"")));
   return r && ICAT[r[1]] ? ICAT[r[1]] : IC_TAG;
@@ -2078,7 +2099,7 @@ function chipsEtiquetas(isEnt){
   const lista = isEnt ? fontes() : [...catsAll(), "__nova__"], atual = isEnt ? fontes()[0] : (S.ultimaCat||catsAll()[0]);
   return `<div class="et-pick" data-ent="${isEnt?1:0}">
     <button type="button" class="et-atual" id="et-atual" style="--c:${etInfo(atual,isEnt).cor}" aria-expanded="false" aria-controls="et-lista" onclick="abrirEtiquetas()">${etLinha(atual,isEnt)}<span class="et-seta">${IC_SETA}</span></button>
-    <div class="et-lista" id="et-lista" role="listbox" hidden>${lista.map(c=>`<button type="button" role="option" class="et-li ${c===atual?"on":""}${c==="__nova__"?" nova":""}" style="--c:${etInfo(c,isEnt).cor}" data-c="${esc(c)}" aria-selected="${c===atual}" onclick="escolherEt(this)">${etLinha(c,isEnt)}</button>`).join("")}</div>
+    <div class="et-lista" id="et-lista" role="listbox" hidden>${lista.map(c=>`<button type="button" role="option" class="et-li ${c===atual?"on":""}${c==="__nova__"?" nova":""}" style="--c:${etInfo(c,isEnt).cor}" data-c="${esc(c)}" aria-selected="${c===atual}" onclick="escolherEt(this)">${etLinha(c,isEnt)}</button>`).join("")}${isEnt?"":`<button type="button" class="link et-ger" onclick="fecharSheet();go('ajustes');setTimeout(()=>irPara('etiquetas'),350)">Editar ou apagar etiquetas ›</button>`}</div>
   </div>`;
 }
 function abrirEtiquetas(forcar){
@@ -2430,6 +2451,65 @@ function addEtq(){ const el=document.getElementById("nova-etq"), n=el.value.trim
 function delEtq(i){ const e=(S.etiquetas||[])[i]; if(!e) return; const usos=S.gastos.filter(g=>g.cat===e.nome).length;
   if(usos){ toast(`${e.nome} tem ${usos} ${usos===1?"gasto":"gastos"} lançados e não pode ser removida.`,null,null,"al"); return; }
   S.etiquetas.splice(i,1); marcarTs("etiquetas"); save(); render(); toast(`Etiqueta ${e.nome} removida`,null,null,"info"); }
+let editEtq = null, apagarEtq = null;
+const usosCat = c => S.gastos.filter(g=>g.cat===c).length;
+function painelEtiquetas(){
+  const lista = catsAll();
+  const linhas = lista.map(c=>{
+    const cor = corCat(c), n = usosCat(c);
+    const ic = `<span class="et-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${iconeCat(c)}</svg></span>`;
+    if(editEtq===c) return `<div class="etq-r edit" style="--c:${cor}">${ic}<div class="etq-f">
+        <input id="etq-nome" value="${esc(c)}" placeholder="Nome da etiqueta" aria-label="Nome da etiqueta" onkeydown="if(event.key==='Enter')salvarEtq()">
+        <input id="etq-desc" value="${esc(descCat(c))}" placeholder="O que entra nela (opcional)" aria-label="Descrição" onkeydown="if(event.key==='Enter')salvarEtq()">
+        <div class="etq-b"><button class="mini-btn" onclick="editEtq=null;render()">Cancelar</button><button class="mini-btn pri" onclick="salvarEtq()">Salvar</button></div></div></div>`;
+    if(apagarEtq===c){
+      const outras = lista.filter(x=>x!==c);
+      return `<div class="etq-r del" style="--c:${cor}">${ic}<div class="etq-f">
+        <b>Apagar ${esc(c)}?</b>
+        ${n ? `<label class="etq-l">Os ${n} ${n===1?"gasto dela vai":"gastos dela vão"} para:<select id="etq-dest" aria-label="Mover os gastos para">${outras.map(o=>`<option>${esc(o)}</option>`).join("")}</select></label>` : `<small>Ela não tem gastos e vai sumir da lista.</small>`}
+        <div class="etq-b"><button class="mini-btn" onclick="apagarEtq=null;render()">Cancelar</button><button class="mini-btn perigo" onclick="confirmarApagarEtq()">Apagar</button></div></div></div>`;
+    }
+    return `<div class="etq-r" style="--c:${cor}">${ic}<div class="et-n"><b>${esc(c)}</b><small>${esc(descCat(c)||"Sem descrição")} · ${n} ${n===1?"gasto":"gastos"}</small></div>
+      <div class="etq-a"><button class="etq-i" data-c="${esc(c)}" aria-label="Editar ${esc(c)}" title="Editar" onclick="editarEtq(this.dataset.c)"><svg ${SV}><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button><button class="etq-i del" data-c="${esc(c)}" aria-label="Apagar ${esc(c)}" title="Apagar" onclick="pedirApagarEtq(this.dataset.c)"><svg ${SV}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></div>`;
+  }).join("");
+  const rest = catsOcultas().length ? `<button class="link" style="margin-top:8px" onclick="restaurarEtq()">Trazer de volta as etiquetas padrão apagadas (${catsOcultas().length})</button>` : "";
+  return `<div class="etq-lista">${linhas}</div>${rest}`;
+}
+function editarEtq(c){ editEtq=c; apagarEtq=null; render(); setTimeout(()=>{ const i=document.getElementById("etq-nome"); if(i){ i.focus(); i.select(); } },40); }
+function pedirApagarEtq(c){ if(catsAll().length<=1){ toast("Precisa ficar pelo menos uma etiqueta.",null,null,"al"); return; } apagarEtq=c; editEtq=null; render(); }
+function fotoEtq(){ return JSON.stringify({ g:S.gastos.map(g=>[g.id,g.cat]), et:S.etiquetas||[], lim:S.limites||{}, cfg:{ oc:catsOcultas(), dc:(S.cfg&&S.cfg.descCats)||{} }, u:S.ultimaCat }); }
+function voltarEtq(f){ const o=JSON.parse(f), m=new Map(o.g); S.gastos.forEach(g=>{ if(m.has(g.id)) g.cat=m.get(g.id); }); S.etiquetas=o.et; S.limites=o.lim; S.cfg.catsOcultas=o.cfg.oc; S.cfg.descCats=o.cfg.dc; S.ultimaCat=o.u; marcarTs("etiquetas"); marcarTs("limites"); marcarTs("cfg"); save(); render(); }
+function salvarEtq(){
+  const velho=editEtq, novo=(document.getElementById("etq-nome").value||"").trim().slice(0,40), d=(document.getElementById("etq-desc").value||"").trim().slice(0,90);
+  if(!novo){ document.getElementById("etq-nome").focus(); return; }
+  if(novo!==velho && catsAll().includes(novo)){ toast(`Já existe uma etiqueta chamada ${novo}.`,null,null,"al"); return; }
+  const foto=fotoEtq();
+  S.etiquetas=S.etiquetas||[]; S.cfg=S.cfg||{};
+  const e=S.etiquetas.find(x=>x.nome===velho);
+  if(novo===velho){
+    if(e) e.descr=d; else { S.cfg.descCats={...(S.cfg.descCats||{}),[velho]:d}; marcarTs("cfg"); }
+  } else {
+    if(e){ e.nome=novo; e.descr=d; } else { S.etiquetas.push({nome:novo,descr:d,base:velho}); S.cfg.catsOcultas=[...catsOcultas(),velho]; marcarTs("cfg"); }
+    S.gastos.forEach(g=>{ if(g.cat===velho) g.cat=novo; });
+    if(S.limites[velho]){ S.limites[novo]=S.limites[velho]; delete S.limites[velho]; marcarTs("limites"); }
+    if(S.ultimaCat===velho) S.ultimaCat=novo;
+    if(selCat===velho) selCat=novo;
+  }
+  marcarTs("etiquetas"); editEtq=null; save(); render();
+  toast(novo===velho?`Etiqueta ${novo} atualizada.`:`${velho} agora se chama ${novo}.`,"Desfazer",()=>voltarEtq(foto),"ok");
+}
+function confirmarApagarEtq(){
+  const c=apagarEtq, n=usosCat(c), dest=n ? document.getElementById("etq-dest").value : null, foto=fotoEtq();
+  if(n) S.gastos.forEach(g=>{ if(g.cat===c) g.cat=dest; });
+  if(S.limites[c]){ delete S.limites[c]; marcarTs("limites"); }
+  const i=(S.etiquetas||[]).findIndex(e=>e.nome===c); if(i>=0) S.etiquetas.splice(i,1);
+  if(CATS.includes(c)){ S.cfg.catsOcultas=[...catsOcultas(),c]; marcarTs("cfg"); }
+  if(S.ultimaCat===c) S.ultimaCat=catsAll()[0];
+  if(selCat===c) selCat=null;
+  marcarTs("etiquetas"); apagarEtq=null; save(); render();
+  toast(n?`${c} apagada. ${n} ${n===1?"gasto foi":"gastos foram"} para ${dest}.`:`${c} apagada.`,"Desfazer",()=>voltarEtq(foto),"info");
+}
+function restaurarEtq(){ S.cfg.catsOcultas=[]; marcarTs("cfg"); save(); render(); toast("Etiquetas padrão de volta.",null,null,"ok"); }
 function vAjustes(){
   const d=C("diario"), al=C("al"), m=mesHoje(), pc=somaCats(m), ok=!!MCP;
   CATL=catsAll();
@@ -2458,8 +2538,9 @@ function vAjustes(){
     <div class="ph"><h2>Fontes de entrada</h2></div>
     <div class="chipl">${fontes().map((f,i)=>`<span class="fchip">${esc(f)}<button aria-label="Remover ${esc(f)}" onclick="delFonte(${i})">×</button></span>`).join("")}</div>
     <div class="lim-edit" style="margin-top:14px"><input id="nova-fonte" placeholder="Ex.: Freela, Vendas" onkeydown="if(event.key==='Enter')addFonte()"><button class="mini-btn" onclick="addFonte()">Adicionar</button></div>
-    <div class="ph" style="margin:28px 0 14px"><h2>Suas etiquetas de gasto</h2></div>
-    <div class="chipl">${(S.etiquetas||[]).map((e,i)=>`<span class="fchip" title="${esc(e.descr||"")}">${esc(e.nome)}${ETQ_FIXAS.includes(e.nome)?"":`<button aria-label="Remover ${esc(e.nome)}" onclick="delEtq(${i})">×</button>`}</span>`).join("")}</div>
+    <div class="ph" style="margin:28px 0 8px" id="etiquetas"><h2>Suas etiquetas de gasto</h2></div>
+    <p class="psub" style="margin-bottom:10px">Toque em Editar para mudar o nome ou a descrição. Os gastos já lançados acompanham a mudança.</p>
+    ${painelEtiquetas()}
     <div class="form" style="margin-top:14px"><input id="nova-etq" placeholder="Nome da etiqueta (ex.: Academia)"><div class="lim-edit" style="margin:0"><input id="nova-etq-d" placeholder="O que entra nela (opcional)" onkeydown="if(event.key==='Enter')addEtq()"><button class="mini-btn" onclick="addEtq()">Criar</button></div></div>
   </section>
   <section class="panel s7">
