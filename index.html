@@ -994,6 +994,27 @@ nav.bottom{background:linear-gradient(180deg,rgba(4,12,20,.92),rgba(2,6,11,.98))
 .etq-i svg{width:17px;height:17px}
 .etq-i.del{color:var(--sai);border-color:rgba(255,59,92,.35);background:rgba(255,59,92,.06)}
 .etq-i:active{transform:scale(.94)}
+
+/* consultar gastos */
+.cq-f{display:grid;gap:10px}
+.cq-l{display:grid;gap:5px;font:500 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cq-l select,.cq-l input{text-transform:none;letter-spacing:0;font-size:15px}
+.cq-per{display:flex;flex-wrap:wrap;gap:6px}
+.cq-per button{padding:7px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.02);color:var(--text2);font:500 13px var(--f-body);cursor:pointer;touch-action:manipulation}
+.cq-per button.on{border-color:var(--hud);color:var(--hud);background:rgba(63,240,255,.10);box-shadow:0 0 12px -4px var(--hud)}
+.cq-datas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cq-tot{margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent);box-shadow:inset 3px 0 0 -1px var(--c)}
+.cq-tot span{display:block;font:500 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cq-tot b{display:block;margin:4px 0 2px;font:700 32px/1.1 var(--f-display);color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent);font-variant-numeric:tabular-nums}
+.cq-tot small{font-size:12.5px;color:var(--text2)}
+.cq-meses{display:grid;gap:6px;margin-top:12px}
+.cq-m{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px}
+.cq-m span{color:var(--muted);font-variant-numeric:tabular-nums}
+.cq-m i{height:6px;border-radius:6px;background:rgba(63,240,255,.08);overflow:hidden}
+.cq-m u{display:block;height:100%;border-radius:6px;text-decoration:none;box-shadow:0 0 8px currentColor}
+.cq-m b{font-family:var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cq-lista{margin-top:12px}
+.cq-mais{display:block;margin:8px auto 0}
 </style>
 
 </head>
@@ -1963,6 +1984,54 @@ function ritmo(m,sai){
   if(m>mesHoje()) return {l:"Média por dia",v:fmtK(0,"sai"),s:"mês ainda não começou"};
   return {l:"Média por dia",v:fmtK(sai/dm,"sai"),s:`saídas ÷ ${dm} dias`};
 }
+/* ---------- consultar gastos por etiqueta e período ---------- */
+let CQ = (()=>{ try{ return JSON.parse(localStorage.getItem("mf_cq")) || null; }catch(e){ return null; } })() || { cat:"", tipo:"saidas", per:"tudo", de:"", ate:"", todos:false };
+const PER_CQ = [["mes","Este mês"],["passado","Mês passado"],["3m","3 meses"],["ano","Este ano"],["tudo","Tudo"],["per","Escolher datas"]];
+function setCQ(k,v){ CQ[k]=v; if(k==="tipo") CQ.cat=""; if(k!=="todos") CQ.todos=false; gravar("mf_cq", JSON.stringify(CQ)); const el=document.getElementById("consulta"); if(el){ el.outerHTML = painelConsulta(); } else render(); }
+function intervaloCQ(){
+  const h=hojeISO(), m=mesHoje();
+  if(CQ.per==="mes") return [m+"-01", m+"-"+p2(diasNoMes(m))];
+  if(CQ.per==="passado"){ const pm=addMes(m,-1); return [pm+"-01", pm+"-"+p2(diasNoMes(pm))]; }
+  if(CQ.per==="3m") return [addMes(m,-2)+"-01", m+"-"+p2(diasNoMes(m))];
+  if(CQ.per==="ano") return [h.slice(0,4)+"-01-01", h.slice(0,4)+"-12-31"];
+  if(CQ.per==="per") return [CQ.de||"0000-01-01", CQ.ate||"9999-12-31"];
+  return ["0000-01-01","9999-12-31"];
+}
+function painelConsulta(){
+  const ent = CQ.tipo==="entradas", base = ent ? S.recebimentos : S.gastos;
+  const nomeDe = x => ent ? x.fonte : x.cat;
+  const opcoes = ent ? [...new Set(base.map(r=>r.fonte).filter(Boolean))].sort() : [...new Set([...catsAll(), ...base.map(g=>g.cat).filter(Boolean)])];
+  if(CQ.cat && !opcoes.includes(CQ.cat)) CQ.cat="";
+  const [de, ate] = intervaloCQ();
+  const its = base.filter(x=>{ const d=x.data||x.mes+"-01"; return d>=de && d<=ate && (!CQ.cat || nomeDe(x)===CQ.cat); })
+    .sort((a,b)=>((b.data||b.mes)+b.id).localeCompare((a.data||a.mes)+a.id));
+  const tot = its.reduce((a,x)=>a+x.valor,0), k = ent ? "ent" : "sai";
+  const porMes = {}; its.forEach(x=>{ const mm=(x.data||x.mes).slice(0,7); porMes[mm]=(porMes[mm]||0)+x.valor; });
+  const meses = Object.entries(porMes).sort((a,b)=>b[0].localeCompare(a[0]));
+  const maxM = Math.max(1,...meses.map(([,v])=>v));
+  const maior = its.reduce((a,x)=>x.valor>(a?a.valor:0)?x:a, null);
+  const cor = CQ.cat ? (ent ? (COR_FIXA[CQ.cat]||"#2bff9a") : corCat(CQ.cat)) : (ent ? "var(--ent)" : "var(--hud)");
+  const rotPer = CQ.per==="per" ? `${CQ.de?dataBR(CQ.de):"início"} até ${CQ.ate?dataBR(CQ.ate):"hoje"}` : (PER_CQ.find(p=>p[0]===CQ.per)||[,""])[1].toLowerCase();
+  const mostrar = CQ.todos ? its : its.slice(0,12);
+  return `<section class="panel" id="consulta">
+    <div class="ph"><h2>Consultar ${ent?"entradas":"gastos"}</h2><div class="seg"><button class="${!ent?'on':''}" onclick="setCQ('tipo','saidas')">Saídas</button><button class="${ent?'on':''}" onclick="setCQ('tipo','entradas')">Entradas</button></div></div>
+    <div class="cq-f">
+      <label class="cq-l">${ent?"Fonte":"Etiqueta"}
+        <select onchange="setCQ('cat',this.value)" aria-label="${ent?"Fonte":"Etiqueta"}"><option value="">${ent?"Todas as fontes":"Todas as etiquetas"}</option>${opcoes.map(o=>`<option ${o===CQ.cat?"selected":""}>${esc(o)}</option>`).join("")}</select>
+      </label>
+      <div class="cq-per" role="group" aria-label="Período">${PER_CQ.map(([v,l])=>`<button class="${CQ.per===v?'on':''}" onclick="setCQ('per','${v}')">${l}</button>`).join("")}</div>
+      ${CQ.per==="per" ? `<div class="cq-datas"><label class="cq-l">De<input type="date" value="${esc(CQ.de)}" onchange="setCQ('de',this.value)"></label><label class="cq-l">Até<input type="date" value="${esc(CQ.ate)}" onchange="setCQ('ate',this.value)"></label></div>` : ""}
+    </div>
+    <div class="cq-tot" style="--c:${cor}">
+      <span>${CQ.cat?esc(CQ.cat):(ent?"Todas as fontes":"Todas as etiquetas")} · ${esc(rotPer)}</span>
+      <b>${fmtK(tot,k)}</b>
+      <small>${its.length} ${its.length===1?"lançamento":"lançamentos"}${meses.length>1?` · média de ${fmtK(tot/meses.length,k)} por mês`:""}${maior?` · maior: ${fmtK(maior.valor,k)} em ${dataBR(maior.data||maior.mes+"-01")}`:""}</small>
+    </div>
+    ${meses.length>1 ? `<div class="cq-meses">${meses.slice(0,12).map(([mm,v])=>`<div class="cq-m"><span>${mesCurto(mm)}/${mm.slice(2,4)}</span><i><u style="width:${(v/maxM*100).toFixed(1)}%;background:${cor}"></u></i><b>${fmtK(v,k)}</b></div>`).join("")}</div>` : ""}
+    <div class="cq-lista">${its.length ? (()=>{ let dia=null, h=""; mostrar.forEach(x=>{ const d=x.data||x.mes+"-01"; if(d!==dia){ dia=d; h+=`<div class="day">${diaSemana(d)} · ${dataBR(d)}/${d.slice(2,4)}</div>`; } h+=linhaLanc({...x, col:ent?"recebimentos":"gastos", tipo:ent?"entrada":"saida", label:ent?x.fonte:x.desc, date:d},false); }); return h; })() : `<div class="empty">Nada encontrado nesse período.</div>`}</div>
+    ${its.length>12 ? `<button class="link cq-mais" onclick="setCQ('todos',${!CQ.todos})">${CQ.todos?"Mostrar menos":`Mostrar todos os ${its.length}`}</button>` : ""}
+  </section>`;
+}
 function vFinancas(){
   const m=selMes(), {ent,sai}=totaisPer(m), sobra=ent-sai, rt=ritmo(m,sai);
   let lista=[];
@@ -1992,6 +2061,7 @@ function vFinancas(){
     <div class="fz-rt"><span>${rt.l}</span><b>${rt.v}</b><small>${rt.s}</small></div>
     ${acoes()}
   </section>
+  ${painelConsulta()}
   ${m===mesHoje()?painelPrevisao():""}
   <section class="panel glow">${FX}
     <div class="ph" style="margin-bottom:8px"><h2>${mesLongo(m)}, dia a dia</h2><div class="legend"><span><i class="lg sai"></i>Saiu (acumulado)</span><span><i class="lg ent"></i>Entrou (acumulado)</span><span><i class="lg bar"></i>Saiu no dia</span></div></div>
